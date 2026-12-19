@@ -6,7 +6,7 @@ Interactive live showcase & customizer for **ShopWidget Pack** — five copy-pas
 
 ▶ **Open the live demo:** https://koreansumilim.github.io/shop-widgets-pack/
 
-Tweak the text, links and colors in each widget's customizer and copy the exact embeddable HTML snippet.
+Tweak the text, links and colors in each widget's customizer to try the widgets live. This public page is a preview only — the code-copy function is locked here. The full embeddable HTML code for all five widgets and the setup guides come with the purchased ShopWidget Pack.
 
 ![ShopWidget Pack showcase](previews/showcase_desktop.png)
 

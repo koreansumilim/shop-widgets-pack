@@ -343,6 +343,13 @@ button, input, select, textarea { font-family: inherit; }
 .swp-demo-copy-btn:hover { background: var(--swp-demo-accent-dark); }
 .swp-demo-copy-btn:active { transform: translateY(1px); }
 .swp-demo-copy-btn.is-copied { background: var(--swp-demo-green); box-shadow: 0 10px 20px rgba(22, 163, 74, 0.24); }
+.swp-demo-copy-btn--locked,
+.swp-demo-copy-btn:disabled {
+  background: #f1f5f9; color: #64748b; cursor: not-allowed;
+  border: 1px dashed #cbd5e1; box-shadow: none;
+}
+.swp-demo-copy-btn--locked:hover { background: #f1f5f9; }
+.swp-demo-copy-btn--locked:active { transform: none; }
 .swp-demo-copy-btn svg { flex: 0 0 auto; }
 .swp-demo-copy-note { margin: 0; font-size: 10.5px; line-height: 1.45; color: var(--swp-demo-muted); text-align: center; }
 

@@ -2,7 +2,18 @@
 (function () {
   'use strict';
 
-  var SOURCES = window.SWP_SOURCES || {};
+  var SOURCES = (function () {
+    try {
+      var packed = window.SWP_SOURCES_ENCODED || '';
+      if (!packed) return window.SWP_SOURCES || {};
+      var binary = atob(packed);
+      var bytes = new Uint8Array(binary.length);
+      for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+    } catch (e) {
+      return {};
+    }
+  })();
   var CONFIG_RE = /(\/\* SWP_CONFIG_START \*\/)[\s\S]*?(\/\* SWP_CONFIG_END \*\/)/;
 
   /* ============================================================
@@ -244,30 +255,6 @@
     return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>' + MOCK_CSS + '</style></head><body class="mk">' + mockBodyFor(id, snippet) + '</body></html>';
   }
 
-  /* ============================================================
-     Clipboard
-     ============================================================ */
-  function legacyCopy(text) {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.top = '0';
-    ta.style.left = '-9999px';
-    document.body.appendChild(ta);
-    ta.select();
-    var ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    document.body.removeChild(ta);
-    return ok;
-  }
-  function copyText(text) {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
-      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
-    }
-    return Promise.resolve(legacyCopy(text));
-  }
-
   var demoToastEl = document.getElementById('swp-demo-toast');
   var demoToastTimer = null;
   function showDemoToast(message) {
@@ -295,8 +282,6 @@
     var frameWrap = section.querySelector('.swp-demo-frame-wrap');
     var fieldsEl = section.querySelector('.swp-demo-fields');
     var resetBtn = section.querySelector('.swp-demo-reset');
-    var copyBtn = section.querySelector('.swp-demo-copy-btn');
-    var copyLabel = copyBtn.querySelector('span');
     var deviceButtons = section.querySelectorAll('.swp-demo-device-toggle button');
 
     var controls = []; // { def, wrap, sync, refresh }
@@ -488,26 +473,6 @@
       syncAllControls();
       renderPreviewNow();
       showDemoToast('기본 설정으로 되돌렸어요');
-    });
-
-    /* ---------- copy ---------- */
-    var copyResetTimer = null;
-    copyBtn.addEventListener('click', function () {
-      var text = currentSnippet();
-      copyText(text).then(function (ok) {
-        if (ok) {
-          copyBtn.classList.add('is-copied');
-          copyLabel.textContent = '복사됐어요 ✓';
-          showDemoToast('위젯 ' + id + ' HTML 코드가 복사되었습니다');
-        } else {
-          showDemoToast('복사에 실패했어요. 코드 영역을 직접 복사해 주세요');
-        }
-        clearTimeout(copyResetTimer);
-        copyResetTimer = setTimeout(function () {
-          copyBtn.classList.remove('is-copied');
-          copyLabel.textContent = 'HTML 코드 복사';
-        }, 2000);
-      });
     });
 
     /* ---------- device toggle ---------- */
